@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Effort: LOW | MEDIUM | HIGH
+// Priority: LOW | MEDIUM | HIGH | URGENT
+// TaskStatus: PENDING | IN_PROGRESS | DONE | CANCELLED
+
+model User {
+  id        String       @id @default(cuid())
+  name      String
+  email     String       @unique
+  password  String
+  createdAt DateTime     @default(now())
+  tasks     Task[]
+  pattern   UserPattern?
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  effort      String    @default("MEDIUM")
+  priority    String    @default("MEDIUM")
+  status      String    @default("PENDING")
+  deadline    DateTime?
+  aiScore     Int?
+  aiReason    String?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+}
+
+model UserPattern {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  avgCompletionHours Float    @default(0)
+  preferredFocusTime String   @default("morning")
+  tasksCompleted     Int      @default(0)
+  updatedAt          DateTime @updatedAt
+}
